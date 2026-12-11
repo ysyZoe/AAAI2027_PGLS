@@ -1,4 +1,4 @@
-"""Train Gaussian PGLS or matched Flow-PGLS on MangoBench."""
+"""Train PGLS, matched Flow-PGLS, or a baseline on MangoBench."""
 
 import argparse
 from pathlib import Path
@@ -8,10 +8,15 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 
-METHODS = {
+HIERARCHICAL_METHODS = {
     "pgls": "pgls",
     "flow-pgls": "flow_pgls",
+    "pgls-direct": "pgls_direct",
+    "hiql-ctde": "hiql_ctde",
+    "ihiql": "ihiql",
 }
+BASELINE_METHODS = {"icrl": "crl", "gcmbc": "gcbc", "gcomiga": "gcomiga", "gcomar": "gcomar"}
+METHODS = {**HIERARCHICAL_METHODS, **BASELINE_METHODS}
 
 ENVIRONMENTS = (
     [f"antmaze-{maze}-{task}-v0" for maze in ("medium", "large", "giant", "teleport")
@@ -64,11 +69,13 @@ def main():
     )
     agent_options = dict(
         discount=0.995 if env_name.startswith("antmaze-giant-") else 0.99,
-        low_alpha=alpha,
-        high_alpha=alpha,
         actor_p_randomgoal=random_prob,
         actor_p_trajgoal=1.0 - random_prob,
     )
+    if args.method in HIERARCHICAL_METHODS:
+        agent_options.update(low_alpha=alpha, high_alpha=alpha)
+    elif args.method != "gcmbc":
+        agent_options["alpha"] = 0.3 if soccer else (0.003 if task == "explore" else 0.1)
     if args.smoke:
         options.update(train_steps=10, log_interval=5, eval_interval=10,
                        save_interval=10, eval_tasks=1, eval_episodes=1)

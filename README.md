@@ -1,6 +1,6 @@
 # Policy-Guided Latent Subgoal Learning
 
-This repository contains the Gaussian PGLS and matched Flow-PGLS training implementations for MangoBench locomotion tasks.
+This repository contains Gaussian PGLS, matched Flow-PGLS, and the archived baseline implementations for MangoBench locomotion tasks.
 
 ## Quick start
 
@@ -18,6 +18,24 @@ JAX_PLATFORMS=cpu python reproduce.py train --method flow-pgls --smoke
 Each smoke run takes 10 updates and evaluates one episode. Gaussian PGLS defaults to AntMaze Giant Navigate. Flow-PGLS defaults to AntSoccer Arena Navigate. Training needs the MangoBench training and validation NPZs. The loader uses `~/.ogbench/data` by default and attempts to download missing splits. Set `OGBENCH_DATA_DIR` to use a different dataset directory.
 
 Remove `--smoke` for the full 1,000,000-update run. Use `--seed 0` through `--seed 4` for the five-seed protocol, and `--partition 2x4` for the main AntSoccer comparisons. Training writes metrics and per-agent checkpoints to `exp/`. Run `python reproduce.py train --help` for supported tasks and partitions.
+
+## Baselines
+
+Pass any method below to `python reproduce.py train --method …`. For example, this runs a short HIQL-CTDE training and evaluation check on AntMaze Giant Navigate.
+
+```bash
+JAX_PLATFORMS=cpu python reproduce.py train --method hiql-ctde --smoke
+```
+
+| Method | Launcher option | Implementation |
+| --- | --- | --- |
+| PGLS-Direct | `pgls-direct` | HIQL-CTDE with low-level imitation gradients to the local encoder |
+| HIQL-CTDE | `hiql-ctde` | Hierarchical policies with a centralized value and a stopped low-level latent |
+| IHIQL | `ihiql` | Independent hierarchical policies and value learning |
+| ICRL | `icrl` | Independent contrastive RL in `crl.py` |
+| GCMBC | `gcmbc` | Independent goal-conditioned behavior cloning in `gcbc.py` |
+| GCOMIGA-style | `gcomiga` | Archived CRL-based configuration with advantage-weighted regression |
+| GCOMAR-style | `gcomar` | Archived CRL-based configuration with a DDPG+BC actor objective |
 
 ## Implementation
 
